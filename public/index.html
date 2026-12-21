@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DostChat — Private Chat for Friends</title>
+  <meta name="description" content="Private, real-time chat website for you and your friends with instant messaging, photos, voice notes, reactions, and read receipts." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M18 22a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H29l-8 7v-7h-3a0 0 0 0 1 0 0V22z' fill='white'/%3E%3Ccircle cx='26' cy='29' r='2.5' fill='%238b5cf6'/%3E%3Ccircle cx='32' cy='29' r='2.5' fill='%23a855f7'/%3E%3Ccircle cx='38' cy='29' r='2.5' fill='%23ec4899'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Blobs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ===================== JOIN SCREEN ===================== -->
+  <main id="join-screen" class="join-screen">
+    <div class="join-card">
+      <div class="join-top-actions">
+        <button id="join-theme-toggle" class="icon-btn ghost" title="Switch Theme" aria-label="Switch Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <path d="M8 10h.01M12 10h.01M16 10h.01" stroke-width="2.8"/>
+          </svg>
+        </div>
+        <h1>DostChat</h1>
+        <p class="subtitle">Tumhare aur tumhare friend ke liye private, fast & fun chat room ✨</p>
+      </div>
+
+      <div id="invite-banner" class="invite-banner hidden">
+        <span>🎉 Invite link mila hai! Room <strong id="invite-room-label"></strong> join karne ke liye naam likho.</span>
+      </div>
+
+      <form id="join-form" class="join-form" autocomplete="off">
+        <!-- Avatar Picker -->
+        <div class="avatar-studio">
+          <div id="avatar-preview" class="avatar-preview">😊</div>
+          <div class="avatar-controls">
+            <div class="avatar-label">Avatar chuno</div>
+            <div id="avatar-picker" class="avatar-grid"></div>
+            <div id="color-picker" class="color-row"></div>
+          </div>
+        </div>
+
+        <!-- Name -->
+        <div class="field">
+          <label for="input-name">Tumhara Naam</label>
+          <input id="input-name" type="text" maxlength="28" placeholder="Jaise: Rahul ya Priya" required />
+        </div>
+
+        <!-- Room Code -->
+        <div class="field">
+          <div class="field-header">
+            <label for="input-room">Room Code</label>
+            <button type="button" id="btn-random-room" class="text-btn">🎲 Random code</button>
+          </div>
+          <input id="input-room" type="text" maxlength="24" placeholder="Jaise: DOST42" required />
+          <span class="field-hint">Dono same room code daalo — ya andar se Invite Link share karo.</span>
+        </div>
+
+        <!-- Optional Password -->
+        <div class="password-toggle-wrap">
+          <button type="button" id="btn-toggle-password" class="password-toggle">
+            🔒 Optional room password lagao / daalo
+          </button>
+          <div id="password-field" class="field hidden">
+            <input id="input-password" type="password" maxlength="64" placeholder="Secret password (blank = open room)" />
+            <span class="field-hint">Agar naya room hai to ye password room lock kar dega.</span>
+          </div>
+        </div>
+
+        <div id="join-error" class="form-error hidden" role="alert"></div>
+
+        <button type="submit" id="btn-join" class="btn-primary">
+          <span>Chat Shuru Karo</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <div class="feature-pills">
+        <span>⚡ Real-time</span>
+        <span>📷 Photos</span>
+        <span>🎤 Voice Notes</span>
+        <span>✓✓ Read Receipts</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== CHAT SCREEN ===================== -->
+  <div id="chat-screen" class="chat-shell hidden">
+    <div class="chat-app">
+      <!-- Header -->
+      <header class="chat-header">
+        <div class="header-left">
+          <button id="btn-leave-quick" class="icon-btn ghost" title="Leave Room" aria-label="Leave Room">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+
+          <button id="btn-room-info" class="room-identity" type="button" title="View members & room details">
+            <div class="header-avatar-wrap">
+              <div id="header-avatar" class="header-avatar">💬</div>
+              <span id="header-status-dot" class="status-dot"></span>
+            </div>
+            <div class="header-meta">
+              <div class="header-title-row">
+                <span id="header-title" class="header-title">Room</span>
+                <span id="header-lock-badge" class="lock-badge hidden" title="Password protected room">🔒</span>
+              </div>
+              <span id="header-status" class="header-status">Connecting…</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-invite" class="icon-btn accent-soft" title="Copy Invite Link" aria-label="Copy Invite Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span class="btn-label-desktop">Invite</span>
+          </button>
+
+          <button id="btn-search-toggle" class="icon-btn ghost" title="Search Messages" aria-label="Search Messages">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+
+          <button id="btn-menu-toggle" class="icon-btn ghost" title="Menu & Settings" aria-label="Menu & Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Search Bar -->
+      <div id="search-bar" class="search-bar hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" type="text" placeholder="Messages search karo…" />
+        <span id="search-count" class="search-count"></span>
+        <button id="search-prev" class="icon-btn mini ghost" title="Previous match">↑</button>
+        <button id="search-next" class="icon-btn mini ghost" title="Next match">↓</button>
+        <button id="search-close" class="icon-btn mini ghost" title="Close search">✕</button>
+      </div>
+
+      <!-- Connection Banner -->
+      <div id="connection-banner" class="connection-banner hidden">
+        Connection toot gaya hai — reconnect kar rahe hain…
+      </div>
+
+      <!-- Popover: Members -->
+      <div id="members-popover" class="popover members-popover hidden">
+        <div class="popover-header">
+          <div>
+            <strong>Room <span id="pop-room-code"></span></strong>
+            <div id="pop-member-count" class="muted-small"></div>
+          </div>
+          <button id="btn-copy-room-code" class="text-btn">Copy code</button>
+        </div>
+        <div id="members-list" class="members-list"></div>
+      </div>
+
+      <!-- Popover: Menu / Settings -->
+      <div id="menu-popover" class="popover menu-popover hidden">
+        <button id="menu-profile" class="menu-item">
+          <span>😊</span>
+          <span>Edit My Profile</span>
+        </button>
+        <button id="menu-copy-wifi" class="menu-item">
+          <span>📶</span>
+          <span>Copy Wi-Fi / LAN Link</span>
+        </button>
+        <button id="menu-theme" class="menu-item">
+          <span id="menu-theme-icon">☀️</span>
+          <span id="menu-theme-label">Light Mode</span>
+        </button>
+        <button id="menu-sound" class="menu-item">
+          <span id="menu-sound-icon">🔔</span>
+          <span id="menu-sound-label">Sound: On</span>
+        </button>
+        <button id="menu-notify" class="menu-item">
+          <span id="menu-notify-icon">💬</span>
+          <span id="menu-notify-label">Browser Alerts</span>
+        </button>
+        <div class="menu-divider"></div>
+        <div class="menu-section-label">Accent Theme</div>
+        <div id="accent-swatches" class="accent-swatches">
+          <button class="accent-swatch" data-accent="purple" title="Violet"></button>
+          <button class="accent-swatch" data-accent="blue" title="Ocean"></button>
+          <button class="accent-swatch" data-accent="emerald" title="Emerald"></button>
+          <button class="accent-swatch" data-accent="sunset" title="Sunset"></button>
+        </div>
+        <div class="menu-divider"></div>
+        <button id="menu-clear" class="menu-item danger">
+          <span>🧹</span>
+          <span>Clear Chat</span>
+        </button>
+        <button id="menu-leave" class="menu-item danger">
+          <span>🚪</span>
+          <span>Leave Room</span>
+        </button>
+      </div>
+
+      <!-- Message Area -->
+      <main id="messages-area" class="messages-area" tabindex="-1">
+        <div id="empty-state" class="empty-state">
+          <div class="empty-illustration">👋</div>
+          <h3>Say Hi! Chat shuru karo</h3>
+          <p>Upar <strong>Invite</strong> button dabao aur link apne friend ko bhej do. Dono real-time mein baat kar paoge!</p>
+          <button id="empty-invite-btn" class="btn-soft">🔗 Invite Link Copy Karo</button>
+        </div>
+
+        <div id="messages-list" class="messages-list"></div>
+
+        <!-- Typing Indicator Bubble -->
+        <div id="typing-indicator" class="typing-row hidden">
+          <div class="typing-bubble">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+          <span id="typing-text" class="typing-text">typing…</span>
+        </div>
+      </main>
+
+      <!-- Scroll to Bottom Button -->
+      <button id="scroll-bottom-btn" class="scroll-bottom-btn hidden" title="Jump to latest messages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <span id="unread-badge" class="unread-badge hidden">0</span>
+      </button>
+
+      <!-- Drag & Drop Overlay -->
+      <div id="drop-overlay" class="drop-overlay hidden">
+        <div class="drop-box">
+          <span class="drop-emoji">📸</span>
+          <strong>Photo yahan drop karo</strong>
+          <span>Bhejne ke liye chhod do</span>
+        </div>
+      </div>
+
+      <!-- Quick Reaction Bar (floating) -->
+      <div id="reaction-picker" class="reaction-picker hidden" role="menu"></div>
+
+      <!-- Emoji Picker Popover -->
+      <div id="emoji-popover" class="emoji-popover hidden">
+        <div class="emoji-tabs">
+          <button type="button" class="emoji-tab active" data-cat="smileys">😀</button>
+          <button type="button" class="emoji-tab" data-cat="love">❤️</button>
+          <button type="button" class="emoji-tab" data-cat="gestures">👍</button>
+          <button type="button" class="emoji-tab" data-cat="fun">🎉</button>
+        </div>
+        <div id="emoji-grid" class="emoji-grid"></div>
+      </div>
+
+      <!-- Composer Footer -->
+      <footer class="composer-wrap">
+        <!-- Reply / Edit Banner -->
+        <div id="composer-context" class="composer-context hidden">
+          <div class="context-accent"></div>
+          <div class="context-body">
+            <div id="context-title" class="context-title"></div>
+            <div id="context-text" class="context-text"></div>
+          </div>
+          <button id="context-close" class="icon-btn mini ghost" title="Cancel">✕</button>
+        </div>
+
+        <!-- Normal Composer -->
+        <div id="composer-normal" class="composer">
+          <input id="photo-input" type="file" accept="image/*" hidden />
+
+          <button id="btn-emoji" class="icon-btn ghost" type="button" title="Emoji">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+          </button>
+
+          <button id="btn-photo" class="icon-btn ghost" type="button" title="Send Photo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </button>
+
+          <textarea id="message-input" rows="1" maxlength="4000" placeholder="Message likho…"></textarea>
+
+          <button id="btn-action" class="btn-send" type="button" title="Voice Message / Send" aria-label="Voice Message">
+            <svg class="icon-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <svg class="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </div>
+
+        <!-- Voice Recording Bar -->
+        <div id="composer-recording" class="composer recording-bar hidden">
+          <button id="btn-rec-cancel" class="icon-btn ghost danger" type="button" title="Cancel recording">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+          <div class="recording-status">
+            <span class="rec-dot"></span>
+            <span id="rec-timer" class="rec-timer">0:00</span>
+            <span class="rec-label">Recording voice note…</span>
+          </div>
+          <button id="btn-rec-send" class="btn-send active-send" type="button" title="Send voice note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===================== MODALS ===================== -->
+  <!-- Photo Preview Modal -->
+  <div id="photo-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Photo Bhejo</h3>
+        <button id="photo-modal-close" class="icon-btn mini ghost">✕</button>
+      </div>
+      <div class="photo-preview-wrap">
+        <img id="photo-modal-img" alt="Preview" />
+      </div>
+      <input id="photo-caption-input" type="text" maxlength="500" placeholder="Caption likho (optional)…" />
+      <div class="modal-actions">
+        <button id="photo-modal-cancel" class="btn-ghost">Cancel</button>
+        <button id="photo-modal-send" class="btn-primary compact">Send Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Viewer -->
+  <div id="lightbox-modal" class="modal lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-actions">
+      <a id="lightbox-download" class="icon-btn glass" download="dostchat-photo.jpg" title="Download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+      </a>
+      <button id="lightbox-close" class="icon-btn glass" title="Close">✕</button>
+    </div>
+    <img id="lightbox-img" alt="Full view" />
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Apna Profile Edit Karo</h3>
+        <button id="profile-modal-close" class="icon-btn mini ghost">✕</button>
+      </div>
+      <div class="avatar-studio">
+        <div id="profile-avatar-preview" class="avatar-preview">😊</div>
+        <div class="avatar-controls">
+          <div id="profile-avatar-picker" class="avatar-grid"></div>
+          <div id="profile-color-picker" class="color-row"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="profile-name-input">Display Name</label>
+        <input id="profile-name-input" type="text" maxlength="28" />
+      </div>
+      <div class="modal-actions">
+        <button id="profile-modal-cancel" class="btn-ghost">Cancel</button>
+        <button id="profile-modal-save" class="btn-primary compact">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small">
+      <h3 id="confirm-title">Confirm</h3>
+      <p id="confirm-text" class="confirm-text"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="btn-ghost">Cancel</button>
+        <button id="confirm-ok" class="btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/firebase-config.js"></script>
+  <script src="/transport.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
