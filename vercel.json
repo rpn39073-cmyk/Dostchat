@@ -1,10 +1,10 @@
 {
   "version": 2,
+  "framework": null,
+  "installCommand": "echo static-site",
+  "buildCommand": "",
   "outputDirectory": "public",
   "cleanUrls": true,
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ],
   "headers": [
     {
       "source": "/(.*)",
