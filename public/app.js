@@ -289,7 +289,13 @@
   }
 
   // ---------------- Helpers ----------------
+  let lastToastMsg = '';
+  let lastToastTs = 0;
   function showToast(message) {
+    const now = Date.now();
+    if (message === lastToastMsg && now - lastToastTs < 1200) return;
+    lastToastMsg = message;
+    lastToastTs = now;
     const el = document.createElement('div');
     el.className = 'toast';
     el.textContent = message;
